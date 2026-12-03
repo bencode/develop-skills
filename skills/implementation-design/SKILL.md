@@ -15,6 +15,8 @@ Assume goal, scope, observable behavior, and interaction are confirmed. Do not r
 discovery or restate product background. If a missing or contradictory upstream decision would
 change the implementation, stop and return that gap instead of guessing.
 
+When the change leaves no decision open, say so instead of writing a design.
+
 Produce only the design; do not implement it. Use the user's requested location; otherwise deliver
 it in the conversation.
 
@@ -27,8 +29,7 @@ needs more, decide before designing:
   verifiable result of its own. Design the current iteration in full; give each later one a line
   with its goal and the modules it touches.
 - Or keep one iteration, and open the design with its file count and the specific reason it cannot
-  be split, such as a mechanical rename, or a contract change every caller must follow in the same
-  commit.
+  be split.
 
 Never meet the limit by merging files that should stay apart, or with an iteration that works only
 once the next one lands.
@@ -43,6 +44,7 @@ and exact:
 - Schema: the project's Schema or DDL (Prisma, PostgreSQL), protocol, or DSL.
 - Mathematics and logic: calculations, invariants, guards, cross-record constraints, and state
   changes such as `from --[condition]--> to`.
+- Tables: facts that line up in rows and columns.
 
 Whatever one of these can state, state it there. Use prose only for what they cannot carry, such as
 the reason for a choice or a tradeoff, and keep it short. Never restate code, Schema, or a formula
@@ -69,28 +71,30 @@ prefer the one it would choose.
 
 ## Content
 
-Include only what the change affects, sized to the change.
+Include only what the change affects, sized to the change, in the order below. Cite each existing
+construct the design relies on as `path:line`, from code you have read.
 
 - **Dependencies.** Always name the owning module and the dependency direction kept. When packages,
   services, or ends change, open with an overview tree of the affected directories (unchanged
-  siblings allowed for placement; one-line role per file; `← role / who shares it` per subtree),
-  then small plain-text graphs per concern: arrows from dependent to dependency, edge labels for what
-  is passed or called. Add a reuse table (layer × shared / end-only) when reuse is the point, and
-  name what is deliberately not shared.
+  siblings allowed for placement; one-line role per file; `← role / who shares it` per subtree; no
+  change markers, which belong to the boundary tree only), then small plain-text graphs per
+  concern: arrows from dependent to dependency, edge labels for what is passed or called. Add a
+  reuse table (layer × shared / end-only) when reuse is the point, and name what is deliberately
+  not shared.
 
   ```text
-  services/feature-x/                ← rules and data loading (shared by all ends)
-  ├── rows.ts                        load order-item × employee rows
-  └── report.ts            [M]       add store to report rows
-  apps/common/feature-x/schemas.ts [A] API contract (moved from end-b)
+  services/feature-x/              ← rules and data loading (shared by all ends)
+  ├── rows.ts                      load order-item × employee rows
+  └── report.ts                    build report rows
+  apps/common/feature-x/schemas.ts API contract
   ```
 
-- **Constructs.** Every added or changed cross-file construct with its exact signature,
-  responsibility, inputs, outputs, side effects, and dependencies. Name a private construct only
-  when its responsibility or data flow is a design decision.
 - **Models and contracts.** Exact definitions for anything that crosses files or processes, is
   persisted, carries business state or an invariant, or controls authorization or idempotency. For
   persistence, also the read scope, write predicates, transaction ownership, and concurrency.
+- **Constructs.** Every added or changed cross-file construct with its exact signature,
+  responsibility, inputs, outputs, side effects, failures, and dependencies. Name a private
+  construct only when its responsibility or data flow is a design decision.
 - **Runtime semantics.** Data flow, control flow, state transitions, and failure semantics where
   they determine correctness. Authorization, tenant scope, concurrency, idempotency, retry,
   timeout, compatibility, migration, and observability appear only when affected.
@@ -99,10 +103,13 @@ Include only what the change affects, sized to the change.
 - **Validation.** Proportionate to the real risks, with real repository commands.
 - **Implementation boundary.** End with one annotated tree of every file to write, marked `[A]`
   added, `[M]` modified, `[D]` deleted, or `[G]` generated, each with its responsibility, concrete
-  change, and affected constructs, and give its file count. This tree is the only file boundary.
+  change, and affected constructs, and give its file count. A `[G]` entry whose file name is not
+  known in advance gives its generating command and output directory. This tree is the only file
+  boundary.
 
-Record only material, non-obvious reasons. No investigation logs, open option lists, or
-traceability matrices.
+Record only material, non-obvious reasons. For each material decision, give the strongest rejected
+alternative and why it lost, in one line. No investigation logs, open option lists, or traceability
+matrices.
 
 Before finishing, check that every affected layer is covered, all relationships close, models and
 types are exact, no material decision is left open, the boundary tree contains every planned
