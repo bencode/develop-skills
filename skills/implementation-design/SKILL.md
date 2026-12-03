@@ -18,6 +18,21 @@ change the implementation, stop and return that gap instead of guessing.
 Produce only the design; do not implement it. Use the user's requested location; otherwise deliver
 it in the conversation.
 
+## Scale
+
+One iteration writes fewer than 40 files, counting every entry of the boundary tree. When the change
+needs more, decide before designing:
+
+- Split it into iterations. Each leaves the repository building and passing its validation, with a
+  verifiable result of its own. Design the current iteration in full; give each later one a line
+  with its goal and the modules it touches.
+- Or keep one iteration, and open the design with its file count and the specific reason it cannot
+  be split, such as a mechanical rename, or a contract change every caller must follow in the same
+  commit.
+
+Never meet the limit by merging files that should stay apart, or with an iteration that works only
+once the next one lands.
+
 ## Expression
 
 Natural language cannot be precise. Express the design in formal languages, which are both rich
@@ -84,11 +99,11 @@ Include only what the change affects, sized to the change.
 - **Validation.** Proportionate to the real risks, with real repository commands.
 - **Implementation boundary.** End with one annotated tree of every file to write, marked `[A]`
   added, `[M]` modified, `[D]` deleted, or `[G]` generated, each with its responsibility, concrete
-  change, and affected constructs. This tree is the only file boundary.
+  change, and affected constructs, and give its file count. This tree is the only file boundary.
 
 Record only material, non-obvious reasons. No investigation logs, open option lists, or
 traceability matrices.
 
 Before finishing, check that every affected layer is covered, all relationships close, models and
-types are exact, no material decision is left open, and the boundary tree contains every planned
-write.
+types are exact, no material decision is left open, the boundary tree contains every planned
+write, and its file count is under 40 or the reason is stated.
