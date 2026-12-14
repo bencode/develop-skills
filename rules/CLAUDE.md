@@ -9,6 +9,11 @@
 - **禁用 `/code-review`**：不主动发起，也不建议使用。它要跑数分钟且消耗大量 token（实测一次 6 文件的小型 PR 审查用掉 11 万 token），节奏与成本都不划算
 - 审查代码直接读 diff 自己判断；需要 Web/React 的架构与结构标准时，配合 `web-code-review` skill
 
+## 图与页面的交付
+
+- **不要发布到 claude.ai**（Artifact 等）：用户打不开。图、页面、报告直接保存为本地文件（如 HTML），告诉用户完整路径，需要时用 `open` 在浏览器打开
+- 项目相关的放项目里不入库的目录（如 `priv/`），临时产物放 scratchpad
+
 ## Memory Schema Extensions
 
 写入 auto memory 的 `user`、`feedback`、`project`、`reference` 四类记录时，除默认 frontmatter 的 `name`、`description`、`type` 外，增加 `scope` 和 `confidence` 字段，并在正文中记录 `Evidence`：
