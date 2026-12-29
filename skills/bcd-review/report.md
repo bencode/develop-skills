@@ -42,8 +42,9 @@ orders/
 └── format-date.ts     [R]   +1  -4   not planned   moved here, now shared
 ```
 
-`[A]` added, `[M]` modified, `[D]` deleted, `[R]` moved. Paths and numbers come from that command, with the
-two commits compared; only the last column is written by hand. No expectation was written: say so.
+`[A]` added, `[M]` modified, `[D]` deleted, `[R]` moved. Paths and lines come from that command and the
+marks from the same with `--name-status`, never from memory; it names the two commits compared. The expected
+lines come from the design; where none were written, say so.
 
 Last, **after the merge**: what changes for whom, and what has to be done first.
 
