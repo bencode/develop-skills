@@ -75,9 +75,21 @@ Include only what the change affects, sized to the change, in the order below. C
 construct the design relies on as `path:line`, from code you have read.
 
 - **Dependencies.** Always name the owning module and the dependency direction kept. When packages,
-  services, or ends change, or cases are put together from shared parts, draw who uses whom: arrows
-  from dependent to dependency, labels for what is passed or called, own parts marked. Name what is
-  deliberately not shared.
+  services, or ends change, open with an overview tree of the affected directories (unchanged
+  siblings allowed for placement; one-line role per file; `← role / who shares it` per subtree; no
+  change markers, which belong to the boundary tree only), then small plain-text graphs per
+  concern: arrows from dependent to dependency, edge labels for what is passed or called. Add a
+  reuse table (layer × shared / end-only) when reuse is the point, and name what is deliberately
+  not shared.
+
+  ```text
+  services/feature-x/              ← rules and data loading (shared by all ends)
+  ├── rows.ts                      load order-item × employee rows
+  └── report.ts                    build report rows
+  apps/common/feature-x/schemas.ts API contract
+  ```
+
+  When cases are put together from shared parts, draw each with what it uses, its own parts marked:
 
   ```text
   exports/orders ───┬──▶ shared/paging
