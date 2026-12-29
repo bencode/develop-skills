@@ -7,7 +7,9 @@ that passed lets them only trust and agree: it is not a report.
 - Its writer did not write the code. One who set or approved the design says so at the top.
 - It is made from the request, the design and the code, each read by the writer. The PR's description
   and what the author says are claims to check.
-- It is in the user's language, in plain words, a term explained where it is first used.
+- It is in the user's language, in plain words, a term explained where it is first used. Types, Clojure,
+  models, formulas and ASCII drawings are welcome where they are clearer than words, each with a line
+  saying what it shows.
 
 ## Top
 

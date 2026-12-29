@@ -15,12 +15,9 @@ first from above, then in the lines.
 | Request | what the user asked for or approved: their words, the issue, the design; not the PR's description, nor an idea still waiting for their answer |
 | Baseline | the code before the change |
 | Change | all since the baseline: committed, staged, unstaged, untracked |
-| Expectation | written before the change is seen: the fewest steps that do what is asked, the files they touch, roughly how many lines |
-| Shape | the tree of files the change touches, with what it adds, edits and removes in each |
 | Owner | the one module a rule belongs to |
 | Finding | `file:line`, what goes wrong and when, the fix |
 | Blocking | a finding that makes the change wrong, unsafe or unasked for; the rest are minor |
-| Drift | the change bends the design instead of growing within it |
 | Question | what the request leaves open and only the user can settle; not a finding |
 
 ## Seven aspects
@@ -42,10 +39,11 @@ doubt, the verdict is not to merge yet, however clean the lines are.
 ## Steps
 
 1. **Scope**: find the request, the baseline, the repository's instructions. No request found: report it.
-2. **Expect**: from the request and the baseline alone, write the expectation down. Do not open the
-   change, nor list its files, yet: once seen, they look reasonable. Where parts are combined or reused,
-   or modules' borders move, draw what each uses, with arrows: from the design, or, where it has
-   none, your own, marked as inferred.
+2. **Expect**: from the request and the baseline alone, write the expectation down: the fewest steps that
+   do what is asked, the files they touch, roughly how many lines. Do not open the change, nor list its
+   files, yet: once seen, they look reasonable. Where parts are combined or reused, or modules' borders
+   move, draw what each uses, with arrows: from the design, or, where it has none, your own, marked as
+   inferred.
 3. **Compare** it with `git diff --stat` and the untracked files. Far apart: settle why first.
 4. **Judge** the aspects in order, by the sections below.
 5. **Validate**: the smallest checks that support the conclusion. Passing is no proof; a broken
@@ -61,24 +59,16 @@ it. A change true to its design may still miss what the user wanted: check again
 
 The design is under review too, all the more when you wrote or approved it. Ask what it takes for
 granted, as an order of steps or a part that has to exist, and what the change would be without that.
-A complex way needs proof that the plainest one was tried and failed.
-Name the better way and what it saves, or say why the obvious other one was not taken. Not tried, it is a
-question to settle, not a verdict.
+A complex way needs proof that the plainest one was tried and failed. Name the better way and what it
+saves, or say why the obvious other one was not taken. Not tried, it is a question to settle, not a
+verdict.
 
 A design is reviewed by the same seven, before any code: it should state the tree and the lines it
 expects, the failures it covers, and how it will be tried.
 
 ## Shape
 
-| Change (the closest, or a mix) | Its shape |
-|---|---|
-| New feature | new code, or an existing construct reused, joined once per client or entry it must reach |
-| One more case of a kind | an entry where the kinds are listed, and its implementation |
-| Change of behavior | the place that decides it, once |
-| Bug fix | the wrong lines, or the missing check, in the owner |
-| Contract or model | the definition, then its consumers |
-| Refactor | code moved within the modules named; no behavior changed |
-| Removal | deletions, and edits where it was used; nothing left that only it used |
+The shape is the tree of files the change touches, with what it adds, edits and removes in each.
 
 | The tree shows | It mostly means |
 |---|---|
@@ -102,11 +92,7 @@ exports/invoices ─┬──▶ shared/paging
 shared/csv ──────────▶ exports/orders               ✗ points back
 ```
 
-| What differs | It is |
-|---|---|
-| a dependency pointing back | drift, once confirmed in the code |
-| the same part, own in two cases | a question: shared, or alike in name only? |
-| anything else | no fault yet: ask why first |
+A difference is no fault yet: ask why first. A part own in two cases may be alike in name only.
 
 ## Proportion
 
@@ -142,14 +128,10 @@ In this order: design, tests, code. While an earlier one is wrong, do not polish
 ### Design
 
 After the change, the design still holds: each rule in its owner, dependencies one way, new things
-joined where such things are joined.
-
-| Finding | When |
-|---|---|
-| Design | a simpler way would not need it: name that way |
-| Misplaced | it is not in its owner: name the owner |
-| Drift | one decision edited in many places, a special case around the extension point, a dependency pointing back, a module doing another's job. The fix is a separate task that restores the design without changing behavior, proposed to the user; never a refactor inside this change |
-| Dependency | a new library or service the change could do without |
+joined where such things are joined. Where it does not, the finding is **drift**: one decision edited in
+many places, a special case around the extension point, a dependency pointing back, a module doing
+another's job. The fix is a separate task that restores the design without changing behavior, proposed to
+the user; never a refactor inside this change.
 
 ### Tests
 
@@ -173,6 +155,9 @@ plainly.
 
 ## Report
 
+Say it as a design does, in what states it exactly: types in TypeScript, structure and rules in Clojure,
+the Prisma model, mathematics, ASCII drawings, tables. Prose for what these cannot carry.
+
 To the one who fixes it, or who asked for this review:
 
 1. The aspects not good, and why; where the shape and the size differ from those expected.
@@ -189,5 +174,5 @@ once the findings are settled, or at once when one of the first four aspects is 
 - Read-only, unless the user asks for fixes, a commit or a PR.
 - Fixes stay within the approved scope; a file outside it needs the design updated first. Then validate
   and go through the aspects again.
-- Commit or open a PR "if clean" only with all aspects judged and no blocking finding; stage only the
+- Commit or open a PR "if clean" only with the first four aspects good and no blocking finding; stage only the
   files reviewed.
