@@ -1,9 +1,9 @@
 ---
-name: implementation-design
+name: bcd-design
 description: Produce an implementation-ready technical design from confirmed requirements and repository context. Use for implementation plans, detailed technical designs, or the Design checkpoint of feature development; not for requirements discovery, visual design, code implementation, or general architecture explanation without a proposed change.
 ---
 
-# Implementation Design
+# BCD Design
 
 Turn confirmed requirements into a decision-complete design: the implementer may choose local
 coding details, but must not need to decide behavior, models, contracts, construct boundaries,
@@ -89,6 +89,19 @@ construct the design relies on as `path:line`, from code you have read.
   apps/common/feature-x/schemas.ts API contract
   ```
 
+  When cases are put together from shared parts, draw each with what it uses, its own parts marked:
+
+  ```text
+  exports/orders ───┬──▶ shared/paging
+                    ├──▶ shared/date-range
+                    ├──▶ shared/csv
+                    └──▶ refund-rows          (own)
+
+  exports/invoices ─┬──▶ shared/paging
+                    ├──▶ shared/csv
+                    └──▶ tax-summary          (own)
+  ```
+
 - **Models and contracts.** Exact definitions for anything that crosses files or processes, is
   persisted, carries business state or an invariant, or controls authorization or idempotency. For
   persistence, also the read scope, write predicates, transaction ownership, and concurrency.
@@ -103,7 +116,8 @@ construct the design relies on as `path:line`, from code you have read.
 - **Validation.** Proportionate to the real risks, with real repository commands.
 - **Implementation boundary.** End with one annotated tree of every file to write, marked `[A]`
   added, `[M]` modified, `[D]` deleted, or `[G]` generated, each with its responsibility, concrete
-  change, and affected constructs, and give its file count. A `[G]` entry whose file name is not
+  change, affected constructs, and roughly how many lines, and give its file count and total lines,
+  tests apart. A review compares them with what was written. A `[G]` entry whose file name is not
   known in advance gives its generating command and output directory. This tree is the only file
   boundary.
 

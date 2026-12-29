@@ -1,0 +1,6 @@
+interface:
+  display_name: "BCD Review"
+  short_description: "Review a change from its approach down to its lines"
+  default_prompt: "Use $bcd-review to review the current code changes."
+policy:
+  allow_implicit_invocation: false
