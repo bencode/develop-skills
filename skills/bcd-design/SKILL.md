@@ -5,145 +5,217 @@ description: Produce an implementation-ready technical design from confirmed req
 
 # BCD Design
 
-Turn confirmed requirements into a decision-complete design: the implementer may choose local
-coding details, but must not need to decide behavior, models, contracts, construct boundaries,
-dependency direction, persistence semantics, or failure behavior.
+Turn confirmed requirements into a design that leaves the implementer only local coding details to
+choose: no behavior, model, contract, construct boundary, dependency direction, persistence semantics or
+failure behavior is left to decide.
 
-## Stage Boundary
+| Term | Definition |
+|---|---|
+| Construct | a function, type, component, endpoint, table or job that has a name in the code |
+| Abstract | says nothing of any one case; its opposite is concrete |
+| Stable | many rely on it and it rarely changes; its opposite is unstable |
+| Material decision | choosing otherwise would change behavior, a contract, stored data or a border between modules |
+| Overview tree | the directories affected and what each file is for: how the parts lie |
+| Boundary tree | every file to write, and nothing else: what the change may touch |
 
-Assume goal, scope, observable behavior, and interaction are confirmed. Do not repeat requirements
-discovery or restate product background. If a missing or contradictory upstream decision would
-change the implementation, stop and return that gap instead of guessing.
+## Before designing
 
-When the change leaves no decision open, say so instead of writing a design.
+Goal, scope, observable behavior and interaction are taken as confirmed; do not work them out again or
+retell the product background.
 
-Produce only the design; do not implement it. Use the user's requested location; otherwise deliver
-it in the conversation.
+| Found | Then |
+|---|---|
+| a requirement missing or contradictory, and the answer would change the implementation | stop and return that gap; do not guess |
+| no decision is open | say so; write no design |
+| the boundary tree would have 40 entries or more | split into iterations; or, where that is impossible, open the design with the file count and the specific reason |
+| otherwise | design, and do not implement |
 
-## Scale
-
-One iteration writes fewer than 40 files, counting every entry of the boundary tree. When the change
-needs more, decide before designing:
-
-- Split it into iterations. Each leaves the repository building and passing its validation, with a
-  verifiable result of its own. Design the current iteration in full; give each later one a line
-  with its goal and the modules it touches.
-- Or keep one iteration, and open the design with its file count and the specific reason it cannot
-  be split.
-
-Never meet the limit by merging files that should stay apart, or with an iteration that works only
+An iteration leaves the repository building and passing its validation, and has a result of its own to
+verify. Design the current one in full; give each later one a line with its goal and the modules it
+touches. Never get below 40 by merging files that should stay apart, or with an iteration that works only
 once the next one lands.
+
+Write the design where the user asked for it; otherwise in the conversation.
 
 ## Expression
 
-Natural language cannot be precise. Express the design in formal languages, which are both rich
-and exact:
+Natural language cannot be precise. Say each thing in the language that is exact for it:
 
-- Code: the project's language and types, or any programming language that states the design
-  clearly (TypeScript, Clojure, Scheme).
-- Schema: the project's Schema or DDL (Prisma, PostgreSQL), protocol, or DSL.
-- Mathematics and logic: calculations, invariants, guards, cross-record constraints, and state
-  changes such as `from --[condition]--> to`.
-- Tables: facts that line up in rows and columns.
+| To state | Use |
+|---|---|
+| types, signatures, a rule that is computed | code: the project's language, or any that states it clearly (TypeScript, Clojure, Scheme) |
+| stored data, a protocol | the project's Schema, DDL or DSL (Prisma, PostgreSQL) |
+| an invariant, a guard, a calculation, a constraint across records | mathematics and logic: `cancelledAt ≠ null ⇔ status = cancelled` |
+| a change of state | `from --[condition]--> to` |
+| who depends on whom; which files | a graph with arrows; a tree |
+| facts that line up in rows and columns | a table |
+| why this way, and what was given up | prose, short |
 
-Whatever one of these can state, state it there. Use prose only for what they cannot carry, such as
-the reason for a choice or a tradeoff, and keep it short. Never restate code, Schema, or a formula
-in prose. The design is read in a terminal, so everything must read as plain text.
+Never say again in prose what one of these has said. The design is read in a terminal: everything must
+read as plain text.
 
-## Design Taste
+## Taste
 
-The taste comes from PEP 20, the Zen of Python: when two designs both satisfy the requirements,
-prefer the one it would choose.
+It comes from PEP 20, the Zen of Python: of two designs that both meet the requirements, take the one it
+would choose.
 
-- Prefer an explicit call over background machinery. The actor that changes something asks for the
-  effect (run a reload, read a file when its value is needed) instead of the system watching for
-  changes, keeping caches coherent, or inferring intent.
-- Distrust clever mechanisms such as caches, watchers, and elaborate data structures when a plain
-  file, a command, or a recomputation does the job.
-- If explaining a mechanism needs a list of edge cases, look for a design without them.
-- Make failures loud and specific: say what was wrong and how to fix it, and keep the last good
-  state instead of guessing.
-- Give each capability one obvious name and place.
-- Reuse an existing mechanism or rule before adding one.
-- A guarantee in the design (lock, isolation level, idempotency, uniqueness) must come from code you
-  have read. Name the mechanism and state any remaining window.
-- Record a narrow remaining gap as a known limitation instead of adding code to close it.
+| Prefer | Over |
+|---|---|
+| an explicit call: whoever changes something asks for the effect (run a reload, read the file when its value is needed) | background machinery that watches for changes, keeps caches coherent or infers intent |
+| a plain file, a command, a recomputation | a cache, a watcher, an elaborate data structure |
+| a mechanism that needs no list of edge cases | one that cannot be explained without it |
+| a loud, specific failure: what was wrong, how to fix it, the last good state kept | a guess |
+| one obvious name and place for each capability | several |
+| an existing mechanism or rule | a new one |
+| a guarantee (lock, isolation level, idempotency, uniqueness) from code you have read, its mechanism named and any remaining window stated | one that is assumed |
+| a narrow gap written down as a known limitation | code to close it |
 
 ## Content
 
-Include only what the change affects, sized to the change, in the order below. Cite each existing
-construct the design relies on as `path:line`, from code you have read.
+Include only what the change affects, sized to the change, in the order below. Cite each existing construct
+the design relies on as `path:line`, from code you have read. From the second part on, the examples are of
+one change: a buyer may cancel an order within 30 minutes of paying.
 
-- **Dependencies.** Always name the owning module and the dependency direction kept. Only arrows of a kind
-  marked ✓ are allowed between modules:
+### 1. Dependencies
 
-  ```text
-  A ──▶ B    A depends on B: A imports B
-  A ··▶ B    A depends on B: A writes B's name, path or field, without importing it
+Always name the owning module and the dependency direction kept. Only arrows of a kind marked ✓ are allowed
+between modules:
 
-  exports/orders ──▶ shared/paging      ✓ concrete to abstract
-  shared/paging  ──▶ exports/orders     ✗ abstract to concrete
-  check-deps     ··▶ exports/orders     ✗ abstract to concrete: a check for all exports names one
-  exports/orders ──▶ models/order       ✓ unstable to stable
-  models/order   ──▶ exports/orders     ✗ stable to unstable
-  app/entry      ──▶ every export       ✓ its job is to assemble them
-  ```
+```text
+A ──▶ B    A depends on B: A imports B
+A ··▶ B    A depends on B: A writes B's name, path or field, without importing it
 
-  To turn a wrong arrow, pass the concrete module in as input, or let it register itself.
+exports/orders ──▶ shared/paging      ✓ concrete to abstract
+shared/paging  ──▶ exports/orders     ✗ abstract to concrete
+check-deps     ··▶ exports/orders     ✗ abstract to concrete: a check for all exports names one
+exports/orders ──▶ models/order       ✓ unstable to stable
+models/order   ──▶ exports/orders     ✗ stable to unstable
+app/entry      ──▶ every export       ✓ its job is to assemble them
+```
 
-  Then draw what the change needs:
+To turn a wrong arrow, pass the concrete module in as input, or let it register itself.
 
-  | Draw | When | Shows |
-  |---|---|---|
-  | overview tree | packages, services or ends change; it comes first | affected directories, one-line role per file, `← role / who shares it` per subtree; unchanged siblings allowed for placement; no change markers, which belong to the boundary tree only |
-  | small dependency graphs, one per concern | the same, after the tree | the arrows above, labelled with what is passed or called |
-  | reuse table, layer × shared / end-only | reuse is the point | also what is deliberately not shared |
+| Draw | When |
+|---|---|
+| an overview tree, first; then small graphs, one per concern, each arrow labelled with what is passed or called | packages, services or ends change |
+| each case with what it uses, its own parts marked | cases are put together from shared parts |
+| a reuse table, layer × shared / end-only, and what is deliberately not shared | reuse is the point |
 
-  An overview tree:
+An overview tree. Unchanged siblings may stand in it to show the place; `[A]` and the like may not:
 
-  ```text
-  services/feature-x/              ← rules and data loading (shared by all ends)
-  ├── rows.ts                      load order-item × employee rows
-  └── report.ts                    build report rows
-  apps/common/feature-x/schemas.ts API contract
-  ```
+```text
+services/feature-x/              ← rules and data loading (shared by all ends)
+├── rows.ts                      load order-item × employee rows
+└── report.ts                    build report rows
+apps/common/feature-x/schemas.ts API contract
+```
 
-  When cases are put together from shared parts, draw each with what it uses, its own parts marked:
+Cases put together from shared parts:
 
-  ```text
-  exports/orders ───┬──▶ shared/paging
-                    ├──▶ shared/date-range
-                    ├──▶ shared/csv
-                    └──▶ refund-rows          (own)
+```text
+exports/orders ───┬──▶ shared/paging
+                  ├──▶ shared/date-range
+                  ├──▶ shared/csv
+                  └──▶ refund-rows          (own)
 
-  exports/invoices ─┬──▶ shared/paging
-                    ├──▶ shared/csv
-                    └──▶ tax-summary          (own)
-  ```
+exports/invoices ─┬──▶ shared/paging
+                  ├──▶ shared/csv
+                  └──▶ tax-summary          (own)
+```
 
-- **Models and contracts.** Exact definitions for anything that crosses files or processes, is
-  persisted, carries business state or an invariant, or controls authorization or idempotency. For
-  persistence, also the read scope, write predicates, transaction ownership, and concurrency.
-- **Constructs.** Every added or changed cross-file construct with its exact signature,
-  responsibility, inputs, outputs, side effects, failures, and dependencies. Name a private
-  construct only when its responsibility or data flow is a design decision.
-- **Runtime semantics.** Data flow, control flow, state transitions, and failure semantics where
-  they determine correctness. Authorization, tenant scope, concurrency, idempotency, retry,
-  timeout, compatibility, migration, and observability appear only when affected.
-- **Implementation sequence.** The order imposed by dependencies, migrations, or compatibility, with
-  a verifiable result per step.
-- **Validation.** Proportionate to the real risks, with real repository commands.
-- **Implementation boundary.** End with one annotated tree of every file to write, marked `[A]`
-  added, `[M]` modified, `[D]` deleted, or `[G]` generated, each with its responsibility, concrete
-  change, affected constructs, and roughly how many lines, and give its file count and total lines,
-  tests apart. A review compares them with what was written. A `[G]` entry whose file name is not
-  known in advance gives its generating command and output directory. This tree is the only file
-  boundary.
+### 2. Models and contracts
 
-Record only material, non-obvious reasons. For each material decision, give the strongest rejected
-alternative and why it lost, in one line. No investigation logs, open option lists, or traceability
-matrices.
+Exact definitions of whatever crosses files or processes, is stored, carries business state or an invariant,
+or controls authorization or idempotency.
 
-Before finishing, check that every affected layer is covered, all relationships close, models and
-types are exact, no material decision is left open, the boundary tree contains every planned
-write, and its file count is under 40 or the reason is stated.
+```prisma
+model Order {
+  userId      Int
+  status      OrderStatus   // paid | cancelled
+  paidAt      DateTime
+  cancelledAt DateTime?     // ≠ null ⇔ status = cancelled
+}
+```
+
+For stored data, also what is read, the condition of each write, who owns the transaction, and what happens
+when two write at once:
+
+```sql
+-- in the caller's transaction; 0 rows: read the order again and apply part 4
+UPDATE orders SET status = 'cancelled', "cancelledAt" = :now
+WHERE id = :id AND "userId" = :by AND status = 'paid' AND "paidAt" >= :now - interval '30 minutes'
+```
+
+### 3. Constructs
+
+Every construct added or changed that other files use: signature, responsibility, side effects, failures,
+dependencies. A private one only when what it is responsible for, or how data flows through it, is a design
+decision.
+
+```ts
+// orders/cancel.ts: the only place that knows when an order may be cancelled
+// writes orders; uses models/order; fails with NotFound | TooLate
+cancelOrder(tx: Tx, by: UserId, id: OrderId, now: Date): Promise<Order>
+```
+
+### 4. Runtime semantics
+
+Data flow, control flow, state changes and failures, where they decide whether the result is correct.
+
+```text
+paid      --[by = userId ∧ now − paidAt ≤ 30 min]--> cancelled
+paid      --[by = userId ∧ now − paidAt > 30 min]--> paid, TooLate
+cancelled --[by = userId]--> cancelled, the same order returned
+any       --[by ≠ userId]--> unchanged, NotFound
+```
+
+Only when affected: authorization, tenant scope, concurrency, idempotency, retry, timeout, compatibility,
+migration, observability.
+
+### 5. Implementation sequence
+
+The order that dependencies, migrations or compatibility impose, each step with a result to verify:
+
+| Step | Must come first because | Verified by |
+|---|---|---|
+| 1. add `cancelledAt` | the code writes it | the migration runs on a copy of the data |
+| 2. `cancelOrder` | the route calls it | its tests pass |
+| 3. the route | | a request cancels an order |
+
+### 6. Validation
+
+In proportion to the real risks, with commands that exist in the repository.
+
+### 7. Implementation boundary
+
+End with the boundary tree. A review compares it with what was written.
+
+```text
+orders/
+├── schema.prisma     [M]  Order: + cancelledAt                             ~1
+├── migrations/       [G]  pnpm prisma migrate dev --name order-cancel
+├── cancel.ts         [A]  cancelOrder: the rule and the write             ~40
+├── routes.ts         [M]  + POST /orders/:id/cancel, calls cancelOrder    ~15
+└── cancel.test.ts    [A]  one test for each line of part 4                ~60
+
+5 files, ~56 lines; tests ~60
+```
+
+`[A]` added, `[M]` modified, `[D]` deleted, `[G]` generated. Each file has its responsibility, the concrete
+change, the constructs affected and roughly how many lines. A `[G]` whose file name is not known yet has the
+command and the output directory instead.
+
+### Reasons
+
+For each material decision that is not obvious: why, and the strongest alternative with why it lost, in one
+line. No investigation logs, lists of open options or traceability matrices.
+
+## Before finishing
+
+| Check | Holds when |
+|---|---|
+| Layers | every layer the change affects is covered |
+| Relationships | whatever one part names is defined in another, or cited as `path:line` |
+| Definitions | models and types can be copied into the code as they stand |
+| Decisions | no material decision is left open |
+| Boundary | the tree has every file to write; fewer than 40, or the reason is stated |
