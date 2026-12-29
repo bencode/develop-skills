@@ -23,11 +23,27 @@ Always these, in this order, each opening with its judgement: good, in doubt, wr
 |---|---|
 | 1. Request | a table: what was asked, the place that does it, whether it holds; what is missing or extra |
 | 2. Approach | how it worked before and what was wrong with that; the steps now, as a small diagram; for each key decision the problem, the way taken, why not the obvious other, the cost |
-| 3. Shape | the tree with lines added and what each part does, beside the one expected; then what it says: cohesive or scattered, anything missed, whether the largest part does the job itself; where parts are combined, the two drawings side by side |
+| 3. Shape | the file tree below, beside what was expected; then what it says: cohesive or scattered, anything missed, whether the largest part does the job itself; where parts are combined, the two drawings side by side |
 | 4. Proportion | a table: each thing done, its lines, whether that fits; what could be cut, and what is lost with it |
 | 5. Correctness | a table: what may happen, what comes of it; what it does not cover; what was wrong and whether it is fixed |
 | 6. Cleanliness | a few sentences: what is well made, what is not; the one or two functions worth reading |
 | 7. Verification | a table: what, who, how; what no one tried in bold |
+
+The file tree of aspect 3 has one line for every file, never several put together, with its real path:
+
+```text
+expected 3 files, +65; actual 4 files, +75 -6      git diff -M --numstat 1a2b3c4 5d6e7f8
+
+                              actual  expected  does
+orders/
+├── cancel.ts          [A]  +38  -0        40   the rule and the write
+├── routes.ts          [M]  +14  -2        15   the new endpoint
+├── cancel.test.ts     [A]  +22  -0        10   one test for each case
+└── format-date.ts     [R]   +1  -4   not planned   moved here, now shared
+```
+
+`[A]` added, `[M]` modified, `[D]` deleted, `[R]` moved. Paths and numbers come from that command, with the
+two commits compared; only the last column is written by hand. No expectation was written: say so.
 
 Last, **after the merge**: what changes for whom, and what has to be done first.
 
