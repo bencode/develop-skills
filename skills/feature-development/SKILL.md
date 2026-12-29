@@ -36,7 +36,7 @@ Requirements -> Interaction -> Design -> Review -> Implementation -> Validation 
 - **Interaction.** Settle UI states and flows, or the contract, state transitions, and failure
   behavior of an API, CLI, or job, before designing code. Skip it when there is no interaction
   decision.
-- **Design.** Use `implementation-design`. If design exposes a missing or contradictory requirement,
+- **Design.** Use `bcd-design`. If design exposes a missing or contradictory requirement,
   return to that checkpoint instead of filling the gap with an implementation assumption. Present
   the design and stop.
 - **Review.** Give independent reviewers the design or diff and the sources, not your conclusions;

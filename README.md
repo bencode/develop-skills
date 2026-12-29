@@ -10,7 +10,9 @@ Version-controlled global engineering rules shared by Codex and Claude Code.
 - `skills/frontend-code-guide/`: opt-in project skill for frontend modules, Schema integration, and server state
 - `skills/frontend-api-docs/`: user skill for repository-aware frontend API integration docs
 - `skills/feature-development/`: explicit user skill for human-in-the-loop feature delivery
-- `skills/implementation-design/`: user skill for implementation-ready technical design
+- `skills/bcd-design/`: user skill for implementation-ready technical design
+- `skills/bcd-review/`: user skill for reviewing a change, from its approach down to its lines
+- `skills/implementation-design`: link to `bcd-design`, its former name, kept for links already installed
 - `skills/defect-fix/`: user skill for root-cause defect fixes with red-green proof
 - `install.sh`: idempotent macOS/Linux symlink installer
 
@@ -20,15 +22,12 @@ The installer creates these links:
 ~/.codex/AGENTS.md                         -> rules/AGENTS.md
 ~/.claude/rules/shared-engineering.md      -> rules/AGENTS.md
 ~/.claude/CLAUDE.md                        -> rules/CLAUDE.md
-~/.codex/skills/frontend-api-docs          -> skills/frontend-api-docs
-~/.claude/skills/frontend-api-docs         -> skills/frontend-api-docs
-~/.codex/skills/feature-development        -> skills/feature-development
-~/.claude/skills/feature-development       -> skills/feature-development
-~/.codex/skills/implementation-design      -> skills/implementation-design
-~/.claude/skills/implementation-design     -> skills/implementation-design
-~/.codex/skills/defect-fix                 -> skills/defect-fix
-~/.claude/skills/defect-fix                -> skills/defect-fix
+~/.agents/skills/<name>                    -> skills/<name>
+~/.codex/skills/<name>                     -> skills/<name>
+~/.claude/skills/<name>                    -> skills/<name>
 ```
+
+`<name>` is every directory in `skills/` but the two code guides, which are installed per project.
 
 Codex loads `~/.codex/AGENTS.md` as global guidance. Claude Code loads its global
 `CLAUDE.md` and user-level files under `~/.claude/rules/`.
@@ -44,7 +43,8 @@ cd develop-skills
 ```
 
 If an installation target already exists and is not the expected link, the installer moves it
-to a unique timestamped `*.backup-YYYYMMDD-HHMMSS` path before creating the link. Re-running
+to a unique timestamped `*.backup-YYYYMMDD-HHMMSS` path before creating the link: a skill to
+`~/.agents/skills-backup/`, where it does not load as another skill, the rest beside the target. Re-running
 the installer with correct links is a no-op.
 
 When `CODEX_HOME` is set, the Codex link is installed there instead of `~/.codex`. For isolated
@@ -90,8 +90,8 @@ readlink ~/.claude/rules/shared-engineering.md
 readlink ~/.claude/CLAUDE.md
 readlink ~/.codex/skills/feature-development
 readlink ~/.claude/skills/feature-development
-readlink ~/.codex/skills/implementation-design
-readlink ~/.claude/skills/implementation-design
+readlink ~/.codex/skills/bcd-design
+readlink ~/.claude/skills/bcd-design
 ```
 
 For a project where the code guides were explicitly enabled, also inspect:
@@ -123,18 +123,22 @@ for implementation and the documentation guide for documenting the call path.
 Replacing an existing project-local guide preserves it in a timestamped backup and links the
 project to the shared source. Project-specific rules belong in that project's own instructions.
 
-## Feature development and implementation design
+## Feature development, design and review
 
 Invoke `$feature-development` in Codex or `/feature-development` in Claude Code when organizing an
 end-to-end feature. It provides a recommended, risk-adjusted path from scope alignment to a
 validated delivery while preserving human decisions and authorization boundaries. Its Codex
 invocation remains explicit-only.
 
-`implementation-design` turns confirmed requirements into an implementation-ready technical
+`bcd-design` turns confirmed requirements into an implementation-ready technical
 design. It is available for automatic Codex selection on implementation-plan and detailed-design
 requests, and `feature-development` uses it at the Design checkpoint. It defines package and module
 dependencies, software constructs, models, contracts, runtime semantics, validation, and one final
 file-construct tree as the implementation boundary without forcing a repository design document.
+
+`bcd-review` goes through seven aspects, from whether the approach is right and the size fits the job
+down to correctness and cleanliness, and compares the change with what the design expected. It also
+writes the technical report by which a pull request is decided on.
 
 The installer removes an obsolete `iteration-delivery` link only when it points to this repository's
 former managed skill path. Files, directories, and links owned elsewhere are preserved.

@@ -7,19 +7,11 @@ shared_source="$script_dir/rules/AGENTS.md"
 claude_source="$script_dir/rules/CLAUDE.md"
 backend_skill_source="$script_dir/skills/backend-code-guide"
 frontend_skill_source="$script_dir/skills/frontend-code-guide"
-frontend_api_docs_source="$script_dir/skills/frontend-api-docs"
-feature_development_source="$script_dir/skills/feature-development"
-implementation_design_source="$script_dir/skills/implementation-design"
-defect_fix_source="$script_dir/skills/defect-fix"
 legacy_iteration_delivery_source="$script_dir/skills/iteration-delivery"
 
 if [ ! -f "$shared_source" ] || [ ! -f "$claude_source" ] || \
   [ ! -f "$backend_skill_source/SKILL.md" ] || \
-  [ ! -f "$frontend_skill_source/SKILL.md" ] || \
-  [ ! -f "$frontend_api_docs_source/SKILL.md" ] || \
-  [ ! -f "$feature_development_source/SKILL.md" ] || \
-  [ ! -f "$implementation_design_source/SKILL.md" ] || \
-  [ ! -f "$defect_fix_source/SKILL.md" ]; then
+  [ ! -f "$frontend_skill_source/SKILL.md" ]; then
   echo 'Managed rule or skill files are missing from the repository.' >&2
   exit 1
 fi
@@ -48,6 +40,13 @@ backup_stamp=$(date '+%Y%m%d-%H%M%S')
 
 next_backup_path() {
   target=$1
+  # Outside the skills directories, for a backup not to load as a skill.
+  case $target in
+    "$target_home"/*/skills/*)
+      mkdir -p "$target_home/.agents/skills-backup"
+      target="$target_home/.agents/skills-backup/$(basename -- "$target")"
+      ;;
+  esac
   candidate="${target}.backup-${backup_stamp}"
   suffix=1
 
@@ -99,18 +98,21 @@ remove_obsolete_managed_link() {
 link_rule "$shared_source" "$codex_dir/AGENTS.md"
 link_rule "$shared_source" "$claude_dir/rules/shared-engineering.md"
 link_rule "$claude_source" "$claude_dir/CLAUDE.md"
-link_rule "$frontend_api_docs_source" "$codex_dir/skills/frontend-api-docs"
-link_rule "$frontend_api_docs_source" "$claude_dir/skills/frontend-api-docs"
 remove_obsolete_managed_link \
   "$legacy_iteration_delivery_source" "$codex_dir/skills/iteration-delivery"
 remove_obsolete_managed_link \
   "$legacy_iteration_delivery_source" "$claude_dir/skills/iteration-delivery"
-link_rule "$feature_development_source" "$codex_dir/skills/feature-development"
-link_rule "$feature_development_source" "$claude_dir/skills/feature-development"
-link_rule "$implementation_design_source" "$codex_dir/skills/implementation-design"
-link_rule "$implementation_design_source" "$claude_dir/skills/implementation-design"
-link_rule "$defect_fix_source" "$codex_dir/skills/defect-fix"
-link_rule "$defect_fix_source" "$claude_dir/skills/defect-fix"
+
+for skill in "$script_dir"/skills/*; do
+  # A link here is a skill's former name, kept for the links already installed.
+  if [ -L "$skill" ] || [ ! -f "$skill/SKILL.md" ]; then continue; fi
+  name=$(basename -- "$skill")
+  case $name in backend-code-guide | frontend-code-guide) continue ;; esac
+  # ~/.agents first: links elsewhere may go through it.
+  link_rule "$skill" "$target_home/.agents/skills/$name"
+  link_rule "$skill" "$codex_dir/skills/$name"
+  link_rule "$skill" "$claude_dir/skills/$name"
+done
 
 if [ -n "$project_root" ]; then
   link_rule "$backend_skill_source" "$project_root/.codex/skills/backend-code-guide"

@@ -1,9 +1,9 @@
 ---
-name: implementation-design
+name: bcd-design
 description: Produce an implementation-ready technical design from confirmed requirements and repository context. Use for implementation plans, detailed technical designs, or the Design checkpoint of feature development; not for requirements discovery, visual design, code implementation, or general architecture explanation without a proposed change.
 ---
 
-# Implementation Design
+# BCD Design
 
 Turn confirmed requirements into a decision-complete design: the implementer may choose local
 coding details, but must not need to decide behavior, models, contracts, construct boundaries,
@@ -41,6 +41,23 @@ and exact:
 
 - Code: the project's language and types, or any programming language that states the design
   clearly (TypeScript, Clojure, Scheme).
+- Composition and dependencies: when the change combines or reuses parts, or moves the borders between
+  modules, list in Clojure what each case is made of, and who may use whom. Choose the words, and say
+  first what each place in them is; `{}` where many fields would be mixed up. It is read and compared,
+  not run: the structure alone, no implementation. Not for a bug fix, a wording, or a change within one
+  module.
+
+  ```clojure
+  ;; (export name shared-parts own-parts)   (may-use module modules)
+  (def shared '[paging date-range csv])
+
+  (export orders   [paging date-range csv] [refund-rows])
+  (export invoices [paging csv]            [tax-summary])
+
+  (may-use exports [shared])
+  (may-use shared  [])
+  ```
+
 - Schema: the project's Schema or DDL (Prisma, PostgreSQL), protocol, or DSL.
 - Mathematics and logic: calculations, invariants, guards, cross-record constraints, and state
   changes such as `from --[condition]--> to`.
@@ -55,6 +72,8 @@ in prose. The design is read in a terminal, so everything must read as plain tex
 The taste comes from PEP 20, the Zen of Python: when two designs both satisfy the requirements,
 prefer the one it would choose.
 
+- Start from the plainest way, and ask of each part whether the change could do without it. Take the
+  more complex way only once the plain one was tried and failed, and say how it failed.
 - Prefer an explicit call over background machinery. The actor that changes something asks for the
   effect (run a reload, read a file when its value is needed) instead of the system watching for
   changes, keeping caches coherent, or inferring intent.
@@ -103,7 +122,8 @@ construct the design relies on as `path:line`, from code you have read.
 - **Validation.** Proportionate to the real risks, with real repository commands.
 - **Implementation boundary.** End with one annotated tree of every file to write, marked `[A]`
   added, `[M]` modified, `[D]` deleted, or `[G]` generated, each with its responsibility, concrete
-  change, and affected constructs, and give its file count. A `[G]` entry whose file name is not
+  change, affected constructs, and roughly how many lines, and give its file count and total lines,
+  tests apart. A review compares them with what was written. A `[G]` entry whose file name is not
   known in advance gives its generating command and output directory. This tree is the only file
   boundary.
 
