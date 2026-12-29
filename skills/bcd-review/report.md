@@ -23,7 +23,7 @@ Always these, in this order, each opening with its judgement: good, in doubt, wr
 |---|---|
 | 1. Request | a table: what was asked, the place that does it, whether it holds; what is missing or extra |
 | 2. Approach | how it worked before and what was wrong with that; the steps now, as a small diagram; for each key decision the problem, the way taken, why not the obvious other, the cost |
-| 3. Shape | the tree with lines added and what each part does, beside the one expected; then what it says: cohesive or scattered, anything missed, whether the largest part does the job itself; where parts are combined, the two lists side by side |
+| 3. Shape | the tree with lines added and what each part does, beside the one expected; then what it says: cohesive or scattered, anything missed, whether the largest part does the job itself; where parts are combined, the two drawings side by side |
 | 4. Proportion | a table: each thing done, its lines, whether that fits; what could be cut, and what is lost with it |
 | 5. Correctness | a table: what may happen, what comes of it; what it does not cover; what was wrong and whether it is fixed |
 | 6. Cleanliness | a few sentences: what is well made, what is not; the one or two functions worth reading |

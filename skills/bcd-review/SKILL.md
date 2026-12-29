@@ -44,8 +44,8 @@ doubt, the verdict is not to merge yet, however clean the lines are.
 1. **Scope**: find the request, the baseline, the repository's instructions. No request found: report it.
 2. **Expect**: from the request and the baseline alone, write the expectation down. Do not open the
    change, nor list its files, yet: once seen, they look reasonable. Where parts are combined or reused,
-   or modules' borders move, list in Clojure what each case is made of and who may use whom: from the
-   design, or, where it has none, your own, marked as inferred.
+   or modules' borders move, draw what each uses, with arrows: from the design, or, where it has
+   none, your own, marked as inferred.
 3. **Compare** it with `git diff --stat` and the untracked files. Far apart: settle why first.
 4. **Judge** the aspects in order, by the sections below.
 5. **Validate**: the smallest checks that support the conclusion. Passing is no proof; a broken
@@ -90,19 +90,19 @@ expects, the failures it covers, and how it will be tried.
 
 Against the expectation, not by the looks alone: a new field rightly runs from the model to the page.
 
-Where the expectation lists parts and who may use whom, write the same list from the code, by its imports
-and the places where things are registered, never copied from the design. Then compare, and show what
-differs:
+Where the expectation has such a drawing, draw the same from the code, by its imports and the places where
+things are registered, never copied from the design. Then compare, and mark what differs:
 
-```clojure
-(export invoices [paging csv] [tax-summary])              ; expected
-(export invoices [paging csv] [tax-summary date-range])   ; actual: date-range is shared
+```text
+exports/invoices ─┬──▶ shared/paging
+                  ├──▶ shared/csv
+                  ├──▶ tax-summary          (own)
+                  └──▶ date-range           (own)   ✗ shared/ has one
 
-(may-use shared [])                                       ; expected
-(may-use shared [exports])                                ; actual: points back
+shared/csv ──────────▶ exports/orders               ✗ points back
 ```
 
-| The lists differ in | It is |
+| What differs | It is |
 |---|---|
 | a dependency pointing back | drift, once confirmed in the code |
 | the same part, own in two cases | a question: shared, or alike in name only? |

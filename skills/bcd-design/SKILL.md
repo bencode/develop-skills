@@ -41,23 +41,6 @@ and exact:
 
 - Code: the project's language and types, or any programming language that states the design
   clearly (TypeScript, Clojure, Scheme).
-- Composition and dependencies: when the change combines or reuses parts, or moves the borders between
-  modules, list in Clojure what each case is made of, and who may use whom. Choose the words, and say
-  first what each place in them is; `{}` where many fields would be mixed up. It is read and compared,
-  not run: the structure alone, no implementation. Not for a bug fix, a wording, or a change within one
-  module.
-
-  ```clojure
-  ;; (export name shared-parts own-parts)   (may-use module modules)
-  (def shared '[paging date-range csv])
-
-  (export orders   [paging date-range csv] [refund-rows])
-  (export invoices [paging csv]            [tax-summary])
-
-  (may-use exports [shared])
-  (may-use shared  [])
-  ```
-
 - Schema: the project's Schema or DDL (Prisma, PostgreSQL), protocol, or DSL.
 - Mathematics and logic: calculations, invariants, guards, cross-record constraints, and state
   changes such as `from --[condition]--> to`.
@@ -106,6 +89,19 @@ construct the design relies on as `path:line`, from code you have read.
   ├── rows.ts                      load order-item × employee rows
   └── report.ts                    build report rows
   apps/common/feature-x/schemas.ts API contract
+  ```
+
+  When cases are put together from shared parts, draw each with what it uses, its own parts marked:
+
+  ```text
+  exports/orders ───┬──▶ shared/paging
+                    ├──▶ shared/date-range
+                    ├──▶ shared/csv
+                    └──▶ refund-rows          (own)
+
+  exports/invoices ─┬──▶ shared/paging
+                    ├──▶ shared/csv
+                    └──▶ tax-summary          (own)
   ```
 
 - **Models and contracts.** Exact definitions for anything that crosses files or processes, is
