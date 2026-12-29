@@ -11,7 +11,9 @@ a type, a condition or a number, so that the reader can check it and disagree.
 | the upload logic was adjusted | `use-upload.ts:19`: concurrency unlimited → ≤ 6 for each instance |
 | tests pass | which tests, run by whom, at which commit, 7/7 |
 
-- Its writer did not write the code. One who set or approved the design says so at the top.
+- Its writer did not write the code. One who set or approved the design says so at the top, and has another,
+  who did neither, review too: knowing the design, one reads the code along it. There is still one report;
+  the other's findings go in once checked against the code.
 - It is made from the request, the design and the code, each read by the writer. The PR's description
   and what the author says are claims to check.
 - What prose is left, as reasons and advice, is short and in the user's language. Names stay as in the code.
@@ -38,7 +40,7 @@ Never to merge while one of the first four aspects is in doubt or wrong. Then al
 
 ## 1. Implementation
 
-How it works now, only what the change touches:
+How it works now, read from the code, not copied from the design, and only what the change touches:
 
 | Show | As |
 |---|---|
@@ -106,7 +108,8 @@ Numbered. A blocking one in full:
 > - Found by Y, reproduced by X.
 
 The others in a table: number, place, `condition → result`, advice, and whether it was reproduced or only
-read. None is a fine answer.
+read; "leave it" is advice too, with its reason. None is a fine answer. Last, what was found and is already
+fixed, with its commit.
 
 ## 5. To decide
 
@@ -120,6 +123,8 @@ other way, your advice.
 | `cancel.test.ts` | X | `5d6e7f8` | 4/4 |
 | cancel in the browser | the author | `4c5d6e7` | passes; not repeated |
 | **two cancels at once** | — | — | **not tried** |
+
+A test that fails is named, with whether the change touches it and whether it fails on the baseline too.
 
 ## 7. After the merge
 
