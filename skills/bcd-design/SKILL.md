@@ -74,15 +74,32 @@ prefer the one it would choose.
 Include only what the change affects, sized to the change, in the order below. Cite each existing
 construct the design relies on as `path:line`, from code you have read.
 
-- **Dependencies.** Always name the owning module and the dependency direction kept: towards the more
-  abstract and the more stable. Writing another module's name, path or field is depending on it too,
-  import or not; only the place that assembles the parts knows them all. When packages,
-  services, or ends change, open with an overview tree of the affected directories (unchanged
-  siblings allowed for placement; one-line role per file; `← role / who shares it` per subtree; no
-  change markers, which belong to the boundary tree only), then small plain-text graphs per
-  concern: arrows from dependent to dependency, edge labels for what is passed or called. Add a
-  reuse table (layer × shared / end-only) when reuse is the point, and name what is deliberately
-  not shared.
+- **Dependencies.** Always name the owning module and the dependency direction kept. Only arrows of a kind
+  marked ✓ are allowed between modules:
+
+  ```text
+  A ──▶ B    A depends on B: A imports B
+  A ··▶ B    A depends on B: A writes B's name, path or field, without importing it
+
+  exports/orders ──▶ shared/paging      ✓ concrete to abstract
+  shared/paging  ──▶ exports/orders     ✗ abstract to concrete
+  check-deps     ··▶ exports/orders     ✗ abstract to concrete: a check for all exports names one
+  exports/orders ──▶ models/order       ✓ unstable to stable
+  models/order   ──▶ exports/orders     ✗ stable to unstable
+  app/entry      ──▶ every export       ✓ its job is to assemble them
+  ```
+
+  To turn a wrong arrow, pass the concrete module in as input, or let it register itself.
+
+  Then draw what the change needs:
+
+  | Draw | When | Shows |
+  |---|---|---|
+  | overview tree | packages, services or ends change; it comes first | affected directories, one-line role per file, `← role / who shares it` per subtree; unchanged siblings allowed for placement; no change markers, which belong to the boundary tree only |
+  | small dependency graphs, one per concern | the same, after the tree | the arrows above, labelled with what is passed or called |
+  | reuse table, layer × shared / end-only | reuse is the point | also what is deliberately not shared |
+
+  An overview tree:
 
   ```text
   services/feature-x/              ← rules and data loading (shared by all ends)
