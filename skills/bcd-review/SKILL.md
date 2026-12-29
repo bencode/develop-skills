@@ -127,6 +127,7 @@ Check the rows that apply, and say what the change does not cover.
 | Check | Holds when |
 |---|---|
 | Contracts | inputs validated, responses as declared, older clients still served |
+| A constraint loosened | every consumer down the line still holds with what it now lets through, as an empty file or a null |
 | Access | permission and tenant checked where the data is reached; new data followed to everyone who can read it |
 | State | transitions, transactions, idempotency, concurrent edits |
 | Failure | errors seen and told, none swallowed; realistic edge cases |

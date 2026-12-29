@@ -1,38 +1,66 @@
 # The technical report on a pull request
 
-For the user, who decides on the merge without reading the code. Having read it, they have reviewed the
-change from above: they know how it works, why so, what it costs, and can disagree. A list of checks
-that passed lets them only trust and agree: it is not a report.
+For the user, who decides on the merge by it. It is written like a design: in code, types, logic, graphs and
+tables, by the table under Expression in [bcd-design](../bcd-design/SKILL.md). Every statement has a place,
+a type, a condition or a number, so that the reader can check it and disagree.
+
+| Not | But |
+|---|---|
+| good, suitable, clear | the judgement and its evidence: `file:line` or a number |
+| cancelling twice might be a problem | `status = cancelled ∧ cancel again → 500`, `cancel.ts:31` |
+| the upload logic was adjusted | `use-upload.ts:19`: concurrency unlimited → ≤ 6 for each instance |
+| tests pass | which tests, run by whom, at which commit, 7/7 |
 
 - Its writer did not write the code. One who set or approved the design says so at the top.
 - It is made from the request, the design and the code, each read by the writer. The PR's description
   and what the author says are claims to check.
-- It is in the user's language, in plain words, a term explained where it is first used.
+- What prose is left, as reasons and advice, is short and in the user's language. Names stay as in the code.
+
+The parts come in this order. The examples are of one change: a buyer may cancel an order within 30 minutes
+of paying.
 
 ## Top
 
-The verdict in one line, never to merge while one of the first four aspects is in doubt; what the change
-does in two. Then the **choices**: where one could decide
-otherwise, what it does now, what that costs, your advice. This is what the user decides on.
+```text
+scope    1a2b3c4..5d6e7f8, 3 commits; design: docs/order-cancel.md
+writer   X; did not write the code, approved the design
+size     expected 3 files, +65; actual 4 files, +75 -6
+verdict  merge once F1 is fixed
+```
 
-## The seven aspects
+Never to merge while one of the first four aspects is in doubt or wrong. Then all seven, a line each:
 
-Always these, in this order, each opening with its judgement: good, in doubt, wrong.
+| Aspect | Judgement | Evidence |
+|---|---|---|
+| 1. Request | good | 3 of 3 asked for: `cancel.ts:12`, `routes.ts:40`, `cancel.ts:20` |
+| 5. Correctness | **wrong** | F1, `cancel.ts:31` |
 
-| Aspect | Shown as |
+## 1. Implementation
+
+How it works now, only what the change touches:
+
+| Show | As |
 |---|---|
-| 1. Request | a table: what was asked, the place that does it, whether it holds; what is missing or extra |
-| 2. Approach | how it worked before and what was wrong with that; the steps now, as a small diagram; for each key decision the problem, the way taken, why not the obvious other, the cost |
-| 3. Shape | the file tree below, beside what was expected; then what it says: cohesive or scattered, anything missed, whether the largest part does the job itself; where parts are combined, the two drawings side by side |
-| 4. Proportion | a table: each thing done, its lines, whether that fits; what could be cut, and what is lost with it |
-| 5. Correctness | a table: what may happen, what comes of it; what it does not cover; what was wrong and whether it is fixed |
-| 6. Cleanliness | a few sentences: what is well made, what is not; the one or two functions worth reading |
-| 7. Verification | a table: what, who, how; what no one tried in bold |
-
-The file tree of aspect 3 has one line for every file, never several put together, with its real path:
+| the way through the code | a call tree, each step with `file:line`, and where it stops with what |
+| an interface | its type signature; what is valid, as `⇔` and `∧`; a table of status, code and condition |
+| writes | their order, the transaction, and the invariant that holds in between |
+| behavior that existed before | a table: place, before, now, who else is reached by it |
+| each key decision | a table: the problem, the way taken, the obvious other and why not, the cost |
 
 ```text
-expected 3 files, +65; actual 4 files, +75 -6      git diff -M --numstat 1a2b3c4 5d6e7f8
+POST /orders/:id/cancel                              routes.ts:40
+└─ cancelOrder(tx, by, id, now)                      cancel.ts:12
+     ├─ order of by?               no → 404          cancel.ts:18
+     ├─ now − paidAt ≤ 30 min?     no → 409 TooLate  cancel.ts:20
+     └─ UPDATE … WHERE status = 'paid'               cancel.ts:27
+```
+
+## 2. Files
+
+One line for every file, never several put together, with its real path:
+
+```text
+git diff -M --numstat 1a2b3c4 5d6e7f8
 
                               actual  expected  does
 orders/
@@ -43,21 +71,66 @@ orders/
 ```
 
 `[A]` added, `[M]` modified, `[D]` deleted, `[R]` moved. Paths and lines come from that command and the
-marks from the same with `--name-status`, never from memory; it names the two commits compared. The expected
-lines come from the design; where none were written, say so.
+marks from the same with `--name-status`, never from memory. The expected lines come from the design; where
+none were written, say so.
 
-Last, **after the merge**: what changes for whom, and what has to be done first.
+Below it, a table with the reason for every file not planned and every one far over what was expected, and
+what could be cut, with what is lost by it.
+
+## 3. Dependencies
+
+Every arrow between modules that the change adds or touches, `✓` or `✗` by the graph in
+[SKILL.md](SKILL.md); for a `✗`, why and the way to turn it. Where parts are combined, the drawing expected
+and the actual one side by side.
+
+```text
+orders/cancel ──▶ models/order        ✓ unstable to stable
+shared/csv    ──▶ orders/format-date  ✗ abstract to concrete: move format-date to shared/
+```
+
+## 4. Findings
+
+Numbered. A blocking one in full:
+
+> **F1 A second cancel fails** · `orders/cancel.ts:31`
+>
+> ```ts
+> if (rows === 0) throw new Error('not updated')   // also when already cancelled
+> ```
+>
+> - When: `status = cancelled ∧ by = userId`, as after a double click.
+> - Then: 500; the design says the same order is returned.
+> - Fix: on 0 rows read the order again and apply the state table; a test for it.
+> - Found by Y, reproduced by X.
+
+The others in a table: number, place, `condition → result`, advice, and whether it was reproduced or only
+read. None is a fine answer.
+
+## 5. To decide
+
+Only what the user alone can settle, each to be answered as it stands: what it does now, what that costs, the
+other way, your advice.
+
+## 6. Verification
+
+| What | By | At | Result |
+|---|---|---|---|
+| `cancel.test.ts` | X | `5d6e7f8` | 4/4 |
+| cancel in the browser | the author | `4c5d6e7` | passes; not repeated |
+| **two cancels at once** | — | — | **not tried** |
+
+## 7. After the merge
+
+Migrations, configuration, what has to be done first, how to go back, and what changes for whom.
 
 ## Length
 
-By what there is to decide, not by lines changed.
-
-- A small fix: all seven, a line for one with nothing to say; half a page to a page in all.
-- A large or risky change: readable in about ten minutes.
+By what there is to decide, not by lines changed. A small fix has the top and parts 2, 4 and 6, half a page to
+a page; the others only when they have something to say. A large or risky change is readable in about ten
+minutes.
 
 ## Before handing it over
 
-- Every number, name and place in it was looked up in the code or a run, at the commit it names, and the
-  tree adds up to the diff.
-- A test another ran is theirs in the table, not yours.
-- Each choice can be answered as it stands, without the code.
+- Every number, name and place was looked up in the code or a run, at the commit it names; the files add up
+  to the diff.
+- No judgement stands without evidence.
