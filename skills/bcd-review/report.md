@@ -1,46 +1,88 @@
 # The technical report on a pull request
 
-For the user, who decides on the merge without reading the code. Having read it, they have reviewed the
-change from above: they know how it works, why so, what it costs, and can disagree. A list of checks
-that passed lets them only trust and agree: it is not a report.
+For the user, who decides on the merge by it. Written like a design, by the Expression table in
+[bcd-design](../bcd-design/SKILL.md). Every judgement carries its evidence, a `file:line` or a number.
 
-- Its writer did not write the code. One who set or approved the design says so at the top.
-- It is made from the request, the design and the code, each read by the writer. The PR's description
-  and what the author says are claims to check.
-- It is in the user's language, in plain words, a term explained where it is first used.
+- Its writer did not write the code. One who approved the design has another, who did neither, review too, and
+  puts the findings, once checked against the code, into this one report.
+- What the PR or its author says is a claim to check.
+- Only the parts with something to say; a small fix fits on half a page.
 
-## Top
+This is the form:
 
-The verdict in one line, never to merge while one of the first four aspects is in doubt; what the change
-does in two. Then the **choices**: where one could decide
-otherwise, what it does now, what that costs, your advice. This is what the user decides on.
+~~~~markdown
+# #12 Cancel an order
 
-## The seven aspects
+does     a buyer cancels an order within 30 minutes of paying; one new column
+scope    1a2b3c4..5d6e7f8; design: docs/order-cancel.md
+writer   X, approved the design; Y reviewed on their own
+size     expected 3 files, +65; actual 4 files, +75 -6
+verdict  merge once F1 is fixed
 
-Always these, in this order, each opening with its judgement: good, in doubt, wrong.
+| Aspect | Judgement | Evidence |              ← all seven
+|---|---|---|
+| Request | good | 3 of 3: `routes.ts:40`, `cancel.ts:18`, `cancel.ts:20` |
+| Correctness | **wrong** | F1, `cancel.ts:31` |
 
-| Aspect | Shown as |
-|---|---|
-| 1. Request | a table: what was asked, the place that does it, whether it holds; what is missing or extra |
-| 2. Approach | how it worked before and what was wrong with that; the steps now, as a small diagram; for each key decision the problem, the way taken, why not the obvious other, the cost |
-| 3. Shape | the tree with lines added and what each part does, beside the one expected; then what it says: cohesive or scattered, anything missed, whether the largest part does the job itself; where parts are combined, the two drawings side by side |
-| 4. Proportion | a table: each thing done, its lines, whether that fits; what could be cut, and what is lost with it |
-| 5. Correctness | a table: what may happen, what comes of it; what it does not cover; what was wrong and whether it is fixed |
-| 6. Cleanliness | a few sentences: what is well made, what is not; the one or two functions worth reading |
-| 7. Verification | a table: what, who, how; what no one tried in bold |
+## 1. Implementation                          ← read from the code, not from the design
 
-Last, **after the merge**: what changes for whom, and what has to be done first.
+POST /orders/:id/cancel                              routes.ts:40
+└─ cancelOrder(tx, by, id, now): Promise<Order>      cancel.ts:12
+     ├─ by = order.userId?         no → 404          cancel.ts:18
+     ├─ now − paidAt ≤ 30 min?     no → 409 TooLate  cancel.ts:20
+     └─ UPDATE … WHERE status = 'paid'               cancel.ts:27
 
-## Length
+invariant: cancelledAt ≠ null ⇔ status = cancelled
 
-By what there is to decide, not by lines changed.
+| Existing behavior | Before | Now | Reaches |
+|---|---|---|---|
+| `format-date.ts:3` | local time | UTC | every order page |
 
-- A small fix: all seven, a line for one with nothing to say; half a page to a page in all.
-- A large or risky change: readable in about ten minutes.
+| Decision | Instead of | Because | Cost |
+|---|---|---|---|
+| condition in the UPDATE | a row lock | no waiting | 0 rows has to be told apart |
 
-## Before handing it over
+## 2. Files                                   ← git diff -M --numstat and --name-status; one line a file
 
-- Every number, name and place in it was looked up in the code or a run, at the commit it names, and the
-  tree adds up to the diff.
-- A test another ran is theirs in the table, not yours.
-- Each choice can be answered as it stands, without the code.
+                              actual  expected  does
+orders/
+├── cancel.ts          [A]  +38  -0        40   the rule and the write
+├── routes.ts          [M]  +14  -2        15   the new endpoint
+├── cancel.test.ts     [A]  +22  -0        10   one test for each case
+└── format-date.ts     [R]   +1  -4   not planned   moved here
+
+not planned: `format-date.ts`, the reply needs it. Could be cut: nothing.
+
+## 3. Dependencies                            ← arrows added or touched
+
+orders/cancel ──▶ models/order        ✓
+shared/csv    ──▶ orders/format-date  ✗ abstract to concrete: move it to shared/
+
+## 4. Findings                                ← blocking in full, the rest in a table; then those fixed
+
+**F1 A second cancel fails** · `cancel.ts:31` · found by Y, reproduced by X
+
+    if (rows === 0) throw new Error('not updated')
+
+status = cancelled ∧ cancel again → 500; the design: the same order.
+Fix: on 0 rows read the order again; a test for it.
+
+| # | Place | Condition → result | Advice |
+|---|---|---|---|
+| F2 | `routes.ts:44` | id not a number → 500; only read | leave: the page sends numbers |
+
+## 5. To decide                               ← only what the user can settle
+
+| Question | Now | Cost | Advice |
+|---|---|---|---|
+| may the shop cancel too? | only the buyer | support does it by hand | leave it for now |
+
+## 6. Verification                            ← a failing test: named; also on the baseline?
+
+| What | By | At | Result |
+|---|---|---|---|
+| `cancel.test.ts` | X | 5d6e7f8 | 4/4 |
+| **two cancels at once** | — | — | **not tried** |
+
+## 7. After the merge                         ← migration, configuration, order, way back
+~~~~
