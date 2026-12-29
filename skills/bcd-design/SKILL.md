@@ -55,8 +55,6 @@ in prose. The design is read in a terminal, so everything must read as plain tex
 The taste comes from PEP 20, the Zen of Python: when two designs both satisfy the requirements,
 prefer the one it would choose.
 
-- Start from the plainest way, and ask of each part whether the change could do without it. Take the
-  more complex way only once the plain one was tried and failed, and say how it failed.
 - Prefer an explicit call over background machinery. The actor that changes something asks for the
   effect (run a reload, read a file when its value is needed) instead of the system watching for
   changes, keeping caches coherent, or inferring intent.
