@@ -90,8 +90,9 @@ expects, the failures it covers, and how it will be tried.
 
 Against the expectation, not by the looks alone: a new field rightly runs from the model to the page.
 
-Where the expectation has such a drawing, draw the same from the code, by its imports and the places where
-things are registered, never copied from the design. Then compare, and mark what differs:
+Where the expectation has such a drawing, draw the same from the code, by its imports (`──▶`), the names it
+writes of modules it does not import (`··▶`) and the places where things are registered, never copied from
+the design. Then compare, and mark what differs:
 
 ```text
 exports/invoices ─┬──▶ shared/paging
@@ -100,6 +101,7 @@ exports/invoices ─┬──▶ shared/paging
                   └──▶ date-range           (own)   ✗ shared/ has one
 
 shared/csv ──────────▶ exports/orders               ✗ points back
+scripts/check-deps ··▶ exports/orders               ✗ general, yet names one case
 ```
 
 A difference is no fault yet: ask why first. A part own in two cases may be alike in name only.
@@ -140,11 +142,26 @@ In this order: design, tests, code. While an earlier one is wrong, do not polish
 After the change, the design still holds: each rule in its owner, dependencies one way, new things
 joined where such things are joined.
 
+Check every arrow between modules that the change adds or touches:
+
+```text
+A ──▶ B    A depends on B: A imports B
+A ··▶ B    A depends on B: A writes B's name, path or field, without importing it
+
+exports/orders ──▶ shared/paging      ✓ concrete to abstract
+shared/paging  ──▶ exports/orders     ✗ abstract to concrete
+check-deps     ··▶ exports/orders     ✗ abstract to concrete: a check for all exports names one
+exports/orders ──▶ models/order       ✓ unstable to stable
+models/order   ──▶ exports/orders     ✗ stable to unstable
+app/entry      ──▶ every export       ✓ its job is to assemble them
+```
+
 | Finding | When |
 |---|---|
+| Direction | the change adds an arrow of a kind marked ✗ above: name both ends; pass the concrete module in as input, or let it register itself |
 | Design | a simpler way would not need it: name that way |
 | Misplaced | it is not in its owner: name the owner |
-| Drift | one decision edited in many places, a special case around the extension point, a dependency pointing back, a module doing another's job. The fix is a separate task that restores the design without changing behavior, proposed to the user; never a refactor inside this change |
+| Drift | one decision edited in many places, a special case around the extension point, an old dependency pointing back, a module doing another's job. The fix is a separate task that restores the design without changing behavior, proposed to the user; never a refactor inside this change |
 | Dependency | a new library or service the change could do without |
 
 ### Tests
