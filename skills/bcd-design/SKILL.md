@@ -74,7 +74,11 @@ prefer the one it would choose.
 Include only what the change affects, sized to the change, in the order below. Cite each existing
 construct the design relies on as `path:line`, from code you have read.
 
-- **Dependencies.** Always name the owning module and the dependency direction kept. When packages,
+- **Dependencies.** Always name the owning module and the dependency direction kept. Knowing is
+  depending: an import, but also another module's name, path or field written in the code. The
+  abstract never depends on the concrete, nor the stable on the unstable: a general part takes the
+  specific ones as input or lets them register. Only the place that puts the parts together, such as
+  an entry point, names them all. When packages,
   services, or ends change, open with an overview tree of the affected directories (unchanged
   siblings allowed for placement; one-line role per file; `← role / who shares it` per subtree; no
   change markers, which belong to the boundary tree only), then small plain-text graphs per
