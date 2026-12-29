@@ -22,6 +22,7 @@ of paying.
 ## Top
 
 ```text
+does     a buyer cancels an order within 30 minutes of paying; no new table, one new column
 scope    1a2b3c4..5d6e7f8, 3 commits; design: docs/order-cancel.md
 writer   X; did not write the code, approved the design
 size     expected 3 files, +65; actual 4 files, +75 -6
@@ -41,6 +42,7 @@ How it works now, only what the change touches:
 
 | Show | As |
 |---|---|
+| the way across browser, server and other services, when it crosses them | a graph first, each arrow labelled with what is passed |
 | the way through the code | a call tree, each step with `file:line`, and where it stops with what |
 | an interface | its type signature; what is valid, as `⇔` and `∧`; a table of status, code and condition |
 | writes | their order, the transaction, and the invariant that holds in between |
