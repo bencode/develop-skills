@@ -155,9 +155,6 @@ plainly.
 
 ## Report
 
-Say it as a design does, in what states it exactly: types in TypeScript, structure and rules in Clojure,
-the Prisma model, mathematics, ASCII drawings, tables. Prose for what these cannot carry.
-
 To the one who fixes it, or who asked for this review:
 
 1. The aspects not good, and why; where the shape and the size differ from those expected.

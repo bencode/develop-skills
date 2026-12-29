@@ -39,12 +39,11 @@ once the next one lands.
 Natural language cannot be precise. Express the design in formal languages, which are both rich
 and exact:
 
-- Types and signatures: TypeScript, or the project's language.
-- Structure, rules and data: Clojure, short and exact.
-- Models: the project's Schema or DDL (Prisma model, PostgreSQL), protocol, or DSL.
+- Code: the project's language and types, or any programming language that states the design
+  clearly (TypeScript, Clojure, Scheme).
+- Schema: the project's Schema or DDL (Prisma, PostgreSQL), protocol, or DSL.
 - Mathematics and logic: calculations, invariants, guards, cross-record constraints, and state
   changes such as `from --[condition]--> to`.
-- ASCII drawings: dependencies, flows, file trees; whatever is seen at a glance and not in a list.
 - Tables: facts that line up in rows and columns.
 
 Whatever one of these can state, state it there. Use prose only for what they cannot carry, such as
