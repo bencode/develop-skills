@@ -8,6 +8,10 @@ description: Produce an implementation-ready technical design from confirmed req
 Turn confirmed requirements into a design that leaves only local coding details open. Do not work the
 requirements out again, and do not implement.
 
+Whoever will write the code writes the design. Handed a design by someone else, they run bcd-design again
+themselves, and code only once theirs is approved. Who hands the work out gives the goal, the scope and the
+acceptance, not files or how to split them.
+
 - A requirement is missing or contradictory and would change the implementation: return that gap.
 - No decision is open: say so, write no design.
 - 40 files or more: split into iterations, each building, passing and verifiable by itself; design the first
