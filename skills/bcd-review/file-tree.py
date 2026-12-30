@@ -10,7 +10,7 @@ import subprocess
 import sys
 import unicodedata
 
-TEST = re.compile(r'(^|[/._-])(tests?|spec|e2e|fixtures?)([/._-]|$)')
+TEST = re.compile(r'(^|[/._-])([Tt]ests?|testdata|spec|e2e|fixtures?)([/._-]|$)|[a-z0-9]Tests?[/.]')
 
 
 def git(option, base, head):
