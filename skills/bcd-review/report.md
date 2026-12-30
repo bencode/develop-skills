@@ -42,7 +42,7 @@ invariant: cancelledAt ≠ null ⇔ status = cancelled
 |---|---|---|---|
 | condition in the UPDATE | a row lock | no waiting | 0 rows has to be told apart |
 
-## 2. Files                                   ← git diff -M --numstat and --name-status; one line a file
+## 2. Files                                   ← printed by file-tree.py, beside this file; one line a file
 
                               actual  expected  does
 orders/
