@@ -59,6 +59,17 @@ app/entry      ──▶ every export       ✓ its job is to assemble them
 
 A wrong arrow is turned by passing the concrete module in, or letting it register itself.
 
+## Tests
+
+List the ways the change can break that matter; cover each once, at the cheapest level that can fail for the
+real reason. The number of tests follows from the list.
+
+- Inputs that take the same path are one case. Cases of one rule are rows of a table.
+- Not covered again: what types or another test already hold. Not a test: a copy of configuration or wording.
+- Interface: its rules as pure functions; a key flow in a real browser; looks are checked by eye, with a
+  screenshot in the report, and leave no test.
+- What only proves today's work is run, reported and deleted.
+
 ## Form
 
 Only the parts the change affects, sized to it. Existing code is cited as `path:line`, from code you have read.
@@ -106,11 +117,11 @@ services/orders/
 ├── migrations/       [G]  pnpm prisma migrate dev --name order-cancel
 ├── cancel.ts         [A]  cancelOrder: the rule and the write             ~40
 ├── routes.ts         [M]  + POST /orders/:id/cancel                       ~15
-└── cancel.test.ts    [A]  one test for each line of part 4                ~60
+└── cancel.test.ts    [A]  4 cases in one table; two at once               ~30
 web/order-page/
 └── cancel.tsx        [A]  the button, the dialog, the countdown           ~50
 
-6 files, ~106 lines; tests ~60      [A] added [M] modified [D] deleted [G] generated
+6 files, ~106 lines; tests ~30      [A] added [M] modified [D] deleted [G] generated
 
 ## Reasons                       ← not obvious ones: why, and the strongest alternative, a line each
 ~~~~

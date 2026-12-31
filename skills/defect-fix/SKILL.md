@@ -30,9 +30,10 @@ cause.
 
 ## Keep The Fix Minimal
 
-- The diff holds only what corrects the cause and the test that proves it.
+- The diff holds only what corrects the cause and the tests that prove it: the one that was red, and the
+  other ways this same cause can break, by Tests in [bcd-design](../bcd-design/SKILL.md).
 - Leave out what you notice along the way, however small: notices, copy, logging, refactors,
-  extra tests. Report them as separate follow-ups.
+  tests of anything else. Report them as separate follow-ups.
 
 ## Prove It At The Point Of Failure
 
