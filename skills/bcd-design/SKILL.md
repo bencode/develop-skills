@@ -66,6 +66,10 @@ real reason. The number of tests follows from the list.
 
 - Inputs that take the same path are one case. Cases of one rule are rows of a table.
 - Not covered again: what types or another test already hold. Not a test: a copy of configuration or wording.
+- Our own modules run for real; replace only what lies outside: network, clock, third parties. SQL,
+  transactions and concurrency need a real database.
+- Needing many replacements says the code is wrong, not the test: take the rule out of the reads and writes
+  around it, or pass them in.
 - Interface: its rules as pure functions; a key flow in a real browser; looks are checked by eye, with a
   screenshot in the report, and leave no test.
 - What only proves today's work is run, reported and deleted.
