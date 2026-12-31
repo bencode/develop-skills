@@ -19,7 +19,7 @@ writer   X, approved the design; Y reviewed on their own
 size     expected 3 files, +65; actual 4 files, +75 -6
 verdict  merge once F1 is fixed
 
-| Aspect | Judgement | Evidence |              ← all seven
+| Aspect | Judgement | Evidence |              ← all eight
 |---|---|---|
 | Request | good | 3 of 3: `routes.ts:40`, `cancel.ts:18`, `cancel.ts:20` |
 | Correctness | **wrong** | F1, `cancel.ts:31` |
@@ -77,12 +77,22 @@ Fix: on 0 rows read the order again; a test for it.
 |---|---|---|---|
 | may the shop cancel too? | only the buyer | support does it by hand | leave it for now |
 
-## 6. Verification                            ← a failing test: named; also on the baseline?
+## 6. Tests                                   ← always; broken on purpose in a scratch copy
+
+code +53, tests +22; to cut: nothing
+
+| Broken on purpose | Caught by |
+|---|---|
+| 30 minutes read as 31 | `cancel.test.ts`, table |
+| the owner not checked | same table |
+| a second cancel throws | **none: F1, add a case** |
+
+## 7. Verification                            ← a failing test: named; also on the baseline?
 
 | What | By | At | Result |
 |---|---|---|---|
 | `cancel.test.ts` | X | 5d6e7f8 | 4/4 |
 | **two cancels at once** | — | — | **not tried** |
 
-## 7. After the merge                         ← migration, configuration, order, way back
+## 8. After the merge                         ← migration, configuration, order, way back
 ~~~~
