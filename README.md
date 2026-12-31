@@ -13,7 +13,8 @@ Version-controlled global engineering rules shared by Codex and Claude Code.
 - `skills/bcd-design/`: user skill for implementation-ready technical design
 - `skills/bcd-review/`: user skill for reviewing a change, from its approach down to its lines
 - `skills/implementation-design`: link to `bcd-design`, its former name, kept for links already installed
-- `skills/defect-fix/`: user skill for root-cause defect fixes with red-green proof
+- `skills/bcd-fix/`: user skill for fixing a bug where the code is wrong, with proof
+- `skills/defect-fix`: link to `bcd-fix`, its former name, kept for links already installed
 - `install.sh`: idempotent macOS/Linux symlink installer
 
 The installer creates these links:
@@ -136,7 +137,7 @@ requests, and `feature-development` uses it at the Design checkpoint. It defines
 dependencies, software constructs, models, contracts, runtime semantics, validation, and one final
 file-construct tree as the implementation boundary without forcing a repository design document.
 
-`bcd-review` goes through seven aspects, from whether the approach is right and the size fits the job
+`bcd-review` goes through eight aspects, from whether the approach is right and the size fits the job
 down to correctness and cleanliness, and compares the change with what the design expected. It also
 writes the technical report by which a pull request is decided on.
 
