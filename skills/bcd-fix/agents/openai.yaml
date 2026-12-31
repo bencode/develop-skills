@@ -1,0 +1,7 @@
+interface:
+  display_name: "BCD Fix"
+  short_description: "Fix a bug where the code is wrong, and prove it there"
+  default_prompt: "Use $bcd-fix to find where the existing code is wrong and fix this bug."
+
+policy:
+  allow_implicit_invocation: true
