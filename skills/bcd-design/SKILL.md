@@ -62,7 +62,8 @@ A wrong arrow is turned by passing the concrete module in, or letting it registe
 ## Tests
 
 List the ways the change can break that matter; cover each once, at the cheapest level that can fail for the
-real reason. The number of tests follows from the list.
+real reason. The number of tests follows from the list. The list is part of the design; a test not on it is not
+written: one found missing while coding goes on the list first.
 
 A test is the first user of the code: what is hard to test is hard to use, and shows where the design should
 move. Many replacements, a long setup, a rule reached only through a page or a database: change the design,
@@ -115,9 +116,19 @@ cancelled --[by = userId]--> cancelled, the same order returned
 any       --[by ≠ userId]--> unchanged, NotFound
 two at once: UPDATE … WHERE id = :id AND status = 'paid'; 0 rows: read again, apply the lines above
 
-## 5. Sequence and validation    ← the order that is imposed; real commands
+## 5. Tests                      ← always: each way it can break, and the one test that would catch it
 
-## 6. Implementation boundary    ← every file to write and no other; a review compares it with the code
+| Breaks when | Caught by | Level |
+|---|---|---|
+| cancelled at 31 minutes, or refused at 30 | `cancel.test.ts`, table | pure function |
+| cancelling again fails | same table | pure function |
+| someone else's order is cancelled | same table | pure function |
+| two at once both write | `cancel.test.ts` | real database |
+| the button stays after the limit | by eye, a screenshot in the report | no test kept |
+
+## 6. Sequence and validation    ← the order that is imposed; real commands
+
+## 7. Implementation boundary    ← every file to write and no other; a review compares it with the code
 
 services/orders/
 ├── schema.prisma     [M]  Order: + cancelledAt                             ~1
