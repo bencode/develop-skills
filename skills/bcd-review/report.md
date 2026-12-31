@@ -48,7 +48,7 @@ invariant: cancelledAt ≠ null ⇔ status = cancelled
 orders/
 ├── cancel.ts          [A]  +38  -0        40   the rule and the write
 ├── routes.ts          [M]  +14  -2        15   the new endpoint
-├── cancel.test.ts     [A]  +22  -0        10   one test for each case
+├── cancel.test.ts     [A]  +22  -0        10   a table of the cases; two at once
 └── format-date.ts     [R]   +1  -4   not planned   moved here
 
 not planned: `format-date.ts`, the reply needs it. Could be cut: nothing.

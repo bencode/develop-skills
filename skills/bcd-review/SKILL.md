@@ -37,7 +37,11 @@ Easily missed:
 - **Drift**: the design is bent, here or before. Proposed as a separate task, never a refactor inside this
   change.
 - **A constraint loosened**: follow every consumer down the line.
-- **A test** that guards no real regression, breaks on a rename, or matches source text.
+- **Tests**, against Tests in bcd-design, both ways: one that repeats another, copies configuration, breaks on
+  a rename or matches source text is deleted; a way to break that none covers is added. More test lines than
+  code, or more setup than assertions: go through them one by one.
+- **Do the tests hold?** In a scratch copy, break the change in the three to five places that matter, one at a
+  time, and run its tests: none goes red, one is missing. The report says what was broken and what caught it.
 
 Not findings: many files alone, a function merely long, an extension point no one needs yet, taste.
 
